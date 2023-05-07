@@ -1,14 +1,6 @@
-// clang-format off
-/*
-    EZ5 DLDI driver
-    Copyright (C) 2007 SaTa
-    Copyright (C) 2007 EZ-Flash
-    Copyright (C) 2010 Taiju Yamada
+/* EZ5 DLDI driver */
 
-    SPDX-License-Identifier: Zlib
-*/
-
-#include <string.h>
+#include "tonccpy.h"
 
 #ifndef NDS
  #if defined ARM9 || defined ARM7
@@ -28,13 +20,14 @@
  #define NULL 0
 #endif
 
+#define WAIT_CR  (*(vuint16*)0x4000204)
 #define REG_AUXSPICNTH      (*(vuint8*)0x040001A1)
 #define REG_ROMCTRL       (*(vuint32*)0x040001A4)
 #define REG_CARD_COMMAND   ((vuint8*)0x040001A8)
 #define REG_CARD_DATA_RD   (*(vuint32*)0x04100010)
 
-#define CARD_SPICNTH_ENABLE  (1 << 7) // In byte 1, i.e. 0x8000
-#define CARD_SPICNTH_IRQ     (1 << 6) // In byte 1, i.e. 0x4000
+#define CARD_CR1_ENABLE  0x80  // in byte 1, i.e. 0x8000
+#define CARD_CR1_IRQ     0x40  // in byte 1, i.e. 0x4000
 #define CARD_BUSY       (1<<31)  // when reading, still expecting incomming data?
 #define CARD_DATA_READY (1<<23)  // when reading, REG_CARD_DATA_RD has another word of data and is good to go
 
@@ -111,7 +104,7 @@ void dsCardi_SetRomOP(uint8 * command)
     }while(status&0x80000000);
        
     
-    REG_AUXSPICNTH = CARD_SPICNTH_IRQ|CARD_SPICNTH_ENABLE ;
+    REG_AUXSPICNTH = CARD_CR1_IRQ|CARD_CR1_ENABLE ;
 
     for (index = 0; index < 8; index++) {
         REG_CARD_COMMAND[7-index] = command[index];
@@ -122,7 +115,7 @@ void    cardWriteCommand(uint8 * command)
 {
     int index;
 
-    REG_AUXSPICNTH = CARD_SPICNTH_ENABLE | CARD_SPICNTH_IRQ;
+    REG_AUXSPICNTH = CARD_CR1_ENABLE | CARD_CR1_IRQ;
 
     for (index = 0; index < 8; index++) {
         REG_CARD_COMMAND[7-index] = command[index];
@@ -169,6 +162,7 @@ bool SD_ReadResponse(unsigned char *ppbuf,int len)
     uint8 *p = (uint8 *)(&status);
     
     //等待起始标志位置
+    WAIT_CR &= ~0x0800;
     command[0]= 0x00;
     command[1]= 0x00;
     command[2]= 0x00;
@@ -277,6 +271,7 @@ bool SD_WaitOK()
 {
     //等待起始标志位置
     uint32 status ;
+    WAIT_CR &= ~0x0800;
     uint8 command[8];
     command[0]= 0x00;
     command[1]= 0x00;
@@ -297,6 +292,7 @@ void SD_WriteData(unsigned char *ppbuf, int len,int wait)
 {
     uint32 status;
     //BYTE ii;
+    WAIT_CR &= ~0x0800;
     uint8 command[8];
     int i=0;
     command[0]= 0x00;
@@ -309,6 +305,7 @@ void SD_WriteData(unsigned char *ppbuf, int len,int wait)
     command[7]= 0xB8;
     status = dsCardi_Read4ByteMode(command);
 
+    WAIT_CR &= ~0x0800;
    for(i=0;i<len;i+=2)
     {
         command[0]= 0x00;
@@ -325,6 +322,7 @@ void SD_WriteData(unsigned char *ppbuf, int len,int wait)
     }
     do
     {
+        WAIT_CR &= ~0x0800;
         command[0]= 0x00;
         command[1]= 0x00;
         command[2]= 0x00;
@@ -337,6 +335,7 @@ void SD_WriteData(unsigned char *ppbuf, int len,int wait)
     }while(status & 0x00000001);
 
 //读CRC状态
+    WAIT_CR &= ~0x0800;
     command[0]= 0x00;
     command[1]= 0x00;
     command[2]= 0x00;
@@ -349,6 +348,7 @@ void SD_WriteData(unsigned char *ppbuf, int len,int wait)
     
     do
     {
+        WAIT_CR &= ~0x0800;
         command[0]= 0x00;
         command[1]= 0x00;
         command[2]= 0x00;
@@ -367,7 +367,7 @@ bool    SD_WriteSingleBlock(unsigned int address , unsigned char *ppbuf, int len
     unsigned char pres[40] ;
 
     u8  pbuf[520] __attribute__ ((aligned (4)));
-    memcpy(pbuf, ppbuf, 512);
+    tonccpy(pbuf, ppbuf, 512);
 	{
 		unsigned char w1,w2,w3,w4 ;
 		unsigned short b1,b2,b3,b4 ;
@@ -431,7 +431,8 @@ bool    SD_WriteSingleBlock(unsigned int address , unsigned char *ppbuf, int len
     command[6]= 0xFA;
     command[7]= 0xB8;   
     dsCardi_Read4ByteMode(command);
-
+    
+    WAIT_CR &= ~0x0800;
     SD_WriteData(pbuf,520,0x10000);
     SD_WaitOK();
 
@@ -460,10 +461,12 @@ bool SD_ReadData(unsigned char *ppbuf, int len,int wait)
         wait -- ;
         if(wait<0)
         {
+            WAIT_CR &= 0x880 ;
             return  false;
         }
     }while(status & 0x000000FF);
     //读512 Byte数据
+    WAIT_CR &= ~0x0800;
   
     command[0]= 0x00;
     command[1]= 0x00;
@@ -561,23 +564,23 @@ bool SD_initial()
 
 	
 //-----------------------------------------------------------------
-bool DLDI_Startup(void)
+bool EZ5_StartUp(void)
 {
 	return SD_initial();
 };
 //-----------------------------------------------------------------
-bool DLDI_IsInserted (void)
+bool EZ5_IsInserted (void)
 {
 	return true;
 }
 //-----------------------------------------------------------------
-bool DLDI_ReadSectors (u32 sector, u32 numSecs, void* buffer)
+bool EZ5_ReadSectors (u32 sector, u8 numSecs, void* buffer)
 {
     SD_ReadMultiBlock(sector,(u8*)buffer,numSecs);
     return true;
 }
 //---------------------------------------------------------------
-bool DLDI_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
+bool EZ5_WriteSectors (u32 sector, u8 numSecs, void* buffer)
 {
     int i;
     for(i=0;i<numSecs;i++)
@@ -591,12 +594,13 @@ bool DLDI_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
    
 }
 //-----------------------------------------------------------------
-bool DLDI_ClearStatus (void)
+bool EZ5_ClearStatus (void)
 {
 	return true;
 }
 //-----------------------------------------------------
-bool DLDI_Shutdown(void)
+bool EZ5_Shutdown(void)
 {
 	return true;
 };
+ 

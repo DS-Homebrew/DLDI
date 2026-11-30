@@ -561,23 +561,23 @@ bool SD_initial()
 
 	
 //-----------------------------------------------------------------
-bool EZ5_StartUp(void)
+bool DLDI_Startup(void)
 {
 	return SD_initial();
 };
 //-----------------------------------------------------------------
-bool EZ5_IsInserted (void)
+bool DLDI_IsInserted (void)
 {
 	return true;
 }
 //-----------------------------------------------------------------
-bool EZ5_ReadSectors (u32 sector, u32 numSecs, void* buffer)
+bool DLDI_ReadSectors (u32 sector, u32 numSecs, void* buffer)
 {
     SD_ReadMultiBlock(sector,(u8*)buffer,numSecs);
     return true;
 }
 //---------------------------------------------------------------
-bool EZ5_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
+bool DLDI_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
 {
     int i;
     for(i=0;i<numSecs;i++)
@@ -591,25 +591,12 @@ bool EZ5_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
    
 }
 //-----------------------------------------------------------------
-bool EZ5_ClearStatus (void)
+bool DLDI_ClearStatus (void)
 {
 	return true;
 }
 //-----------------------------------------------------
-bool EZ5_Shutdown(void)
+bool DLDI_Shutdown(void)
 {
 	return true;
 };
- 
-#ifdef PLATFORM_ez5h
-
-#include <iointerface.h>
-
-disc_interface_t ioInterface = {.startup = EZ5_StartUp,
-                                .is_inserted = EZ5_IsInserted,
-                                .read_sectors = EZ5_ReadSectors,
-                                .write_sectors = EZ5_WriteSectors,
-                                .clear_status = EZ5_ClearStatus,
-                                .shutdown = EZ5_Shutdown};
-
-#endif

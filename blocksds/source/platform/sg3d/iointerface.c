@@ -3,7 +3,6 @@
 // SPDX-FileContributor: Antonio Niño Díaz, 2023
 // SPDX-FileContributor: lifehackerhansol, 2023
 
-#include <iointerface.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -12,18 +11,18 @@
 #define BYTES_PER_READ 512
 
 // Initialize the driver. Returns true on success.
-bool SG3D_Startup(void) {
+bool DLDI_Startup(void) {
     return true;
 }
 
 // Returns true if a card is present and initialized.
-bool SG3D_IsInserted(void) {
+bool DLDI_IsInserted(void) {
     return true;
 }
 
 // Reads 512 byte sectors into a buffer that may be unaligned. Returns true on
 // success.
-bool SG3D_ReadSectors(uint32_t sector, uint32_t num_sectors, void* buffer) {
+bool DLDI_ReadSectors(uint32_t sector, uint32_t num_sectors, void* buffer) {
     for (int i = 0; i < num_sectors; i++) {
         SG3D_SDReadSector((sector + i), buffer);
         buffer = (u8*)buffer + 0x200;
@@ -33,7 +32,7 @@ bool SG3D_ReadSectors(uint32_t sector, uint32_t num_sectors, void* buffer) {
 
 // Writes 512 byte sectors from a buffer that may be unaligned. Returns true on
 // success.
-bool SG3D_WriteSectors(uint32_t sector, uint32_t num_sectors, const void* buffer) {
+bool DLDI_WriteSectors(uint32_t sector, uint32_t num_sectors, const void* buffer) {
     for (int i = 0; i < num_sectors; i++) {
         SG3D_SDWriteSector((sector + i), buffer);
         buffer = (u8*)buffer + 0x200;
@@ -42,22 +41,11 @@ bool SG3D_WriteSectors(uint32_t sector, uint32_t num_sectors, const void* buffer
 }
 
 // Clear error flags from the card. Returns true on success.
-bool SG3D_ClearStatus(void) {
+bool DLDI_ClearStatus(void) {
     return true;
 }
 
 // Shutdowns the card. This may never be called.
-bool SG3D_Shutdown(void) {
+bool DLDI_Shutdown(void) {
     return true;
 }
-
-#ifdef PLATFORM_sg3d
-
-disc_interface_t ioInterface = {.startup = SG3D_Startup,
-                                .is_inserted = SG3D_IsInserted,
-                                .read_sectors = SG3D_ReadSectors,
-                                .write_sectors = SG3D_WriteSectors,
-                                .clear_status = SG3D_ClearStatus,
-                                .shutdown = SG3D_Shutdown};
-
-#endif

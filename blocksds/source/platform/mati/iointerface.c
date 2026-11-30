@@ -1016,29 +1016,29 @@ bool MartSD_write1sector(u32 sectorn,u32 TAddr)
 //==================================================
 
 /*-----------------------------------------------------------------
-MartSD_IsInserted
+DLDI_IsInserted
 Is a compact flash card inserted?
 bool return OUT:  true if a CF card is inserted
 -----------------------------------------------------------------*/
-bool MartSD_IsInserted (void) 
+bool DLDI_IsInserted (void) 
 {
     return true;
 }
 
 
 /*-----------------------------------------------------------------
-MartSD_ClearStatus
+DLDI_ClearStatus
 Tries to make the CF card go back to idle mode
 bool return OUT:  true if a CF card is idle
 -----------------------------------------------------------------*/
-bool MartSD_ClearStatus (void) 
+bool DLDI_ClearStatus (void) 
 {
     return true;
 }
 
 
 /*-----------------------------------------------------------------
-MartSD_ReadSectors
+DLDI_ReadSectors
 Read 512 byte sector numbered "sector" into "buffer"
 u32 sector IN: address of first 512 byte sector on CF card to read
 u8 numSecs IN: number of 512 byte sectors to read,
@@ -1046,14 +1046,14 @@ u8 numSecs IN: number of 512 byte sectors to read,
 void* buffer OUT: pointer to 512 byte buffer to store data in
 bool return OUT: true if successful
 -----------------------------------------------------------------*/
-bool MartSD_ReadSectors (u32 sector, u32 numSecs, void* buffer)
+bool DLDI_ReadSectors (u32 sector, u32 numSecs, void* buffer)
 {
     SD_ReadMultiBlock(sector,(u8*)buffer,numSecs);
     return true;
 }
 
 /*-----------------------------------------------------------------
-MartSD_WriteSectors
+DLDI_WriteSectors
 Write 512 byte sector numbered "sector" from "buffer"
 u32 sector IN: address of 512 byte sector on CF card to read
 u8 numSecs IN: number of 512 byte sectors to read,
@@ -1061,7 +1061,7 @@ u8 numSecs IN: number of 512 byte sectors to read,
 void* buffer IN: pointer to 512 byte buffer to read data from
 bool return OUT: true if successful
 -----------------------------------------------------------------*/
-bool MartSD_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
+bool DLDI_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
 {
     /*
     int i;
@@ -1083,24 +1083,11 @@ bool MartSD_WriteSectors (u32 sector, u32 numSecs, const void* buffer)
     }
     return true;
 }
-bool MartSD_Shutdown(void) {
+bool DLDI_Shutdown(void) {
     return true;
 } ;
 
-bool MartSD_StartUp(void) {
+bool DLDI_Startup(void) {
     //init sd 
     return SD_initial();
 } ;
-
-#ifdef PLATFORM_mati
-
-#include <iointerface.h>
-
-disc_interface_t ioInterface = {.startup = MartSD_StartUp,
-                                .is_inserted = MartSD_IsInserted,
-                                .read_sectors = MartSD_ReadSectors,
-                                .write_sectors = MartSD_WriteSectors,
-                                .clear_status = MartSD_ClearStatus,
-                                .shutdown = MartSD_Shutdown};
-
-#endif

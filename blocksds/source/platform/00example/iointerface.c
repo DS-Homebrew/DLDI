@@ -2,7 +2,6 @@
 //
 // SPDX-FileContributor: Antonio Niño Díaz, 2023
 
-#include <iointerface.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -39,14 +38,3 @@ bool DLDI_WriteSectors(uint32_t sector, uint32_t num_sectors, const void* buffer
 bool DLDI_Shutdown(void) {
     return false;
 }
-
-#ifdef PLATFORM_00example
-
-disc_interface_t ioInterface = {.startup = DLDI_Startup,
-                                .is_inserted = DLDI_IsInserted,
-                                .read_sectors = DLDI_ReadSectors,
-                                .write_sectors = DLDI_WriteSectors,
-                                .clear_status = DLDI_ClearStatus,
-                                .shutdown = DLDI_Shutdown};
-
-#endif

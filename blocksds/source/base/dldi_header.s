@@ -48,12 +48,12 @@
 #else
     .word   DRIVER_FEATURES | FEATURE_ARM7_CAPABLE
 #endif
-    .word   startup         @ Function pointers to standard device driver functions
-    .word   is_inserted
-    .word   read_sectors
-    .word   write_sectors
-    .word   clear_status
-    .word   shutdown
+    .word   DLDI_Startup         @ Function pointers to standard device driver functions
+    .word   DLDI_IsInserted
+    .word   DLDI_ReadSectors
+    .word   DLDI_WriteSectors
+    .word   DLDI_ClearStatus
+    .word   DLDI_Shutdown
 
 _start:
 
